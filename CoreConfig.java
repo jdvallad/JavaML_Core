@@ -17,6 +17,7 @@ public abstract class CoreConfig {
     public double learningRate = 0.001;
     public double decayRate = 0.995;
     public int epochs = 10;
+    public int patience = 0; // 0 means Early Stopping is disabled by default
 
     // --- ARCHITECTURE ---
     public int[] nodes;
@@ -34,14 +35,22 @@ public abstract class CoreConfig {
 
     // --- GENERIC DATA PIPELINE PATHS ---
     // The core library expects these to exist, but doesn't care what they are
+    public String originalTrainPath;
+    public String originalTestPath;
     public String rawSourcePath;
+    public String rawTestPath;
     public String trainPath;
     public String validationPath;
     public String testPath;
+    public String rawSubmissionPath;
+    public String submissionHeader = "id,label";
+    public int displayCount = 50;
     public boolean hasHeader = true;
 
     // --- GENERIC DATA METADATA ---
     public boolean[] isNumeric;
+    public Set<Integer> forceCategorical = new HashSet<>();
+    public Set<Integer> ignoreCols = new HashSet<>(); // Dynamically ignores ID if a submission is required
     public Map<Integer, Double> columnMeans = new HashMap<>();
     public Map<Integer, Double> columnStds = new HashMap<>();
     public Map<Integer, Map<String, Integer>> categoryMaps = new HashMap<>();
@@ -86,7 +95,7 @@ public abstract class CoreConfig {
                             if (ignoreCols.contains(i) || i == labelCol)
                                 continue;
 
-                            if (values[i].matches("-?\\d+(\\.\\d+)?")) {
+                            if (!forceCategorical.contains(i) && values[i].matches("-?\\d+(\\.\\d+)?")) {
                                 this.isNumeric[i] = true;
                                 sums.put(i, 0.0);
                                 sqSums.put(i, 0.0);
@@ -178,6 +187,7 @@ public abstract class CoreConfig {
             for (int j = 0; j < sortedLabels.size(); j++) {
                 this.labelMap.put(sortedLabels.get(j), j);
             }
+            this.categoryMaps.put(labelCol, this.labelMap);
             this.totalOutputFeatures = this.labelMap.size();
         }
     }

@@ -52,17 +52,19 @@ public class StreamingIterator {
     // Restored for your out-of-sample prediction showcase
     public DataPair[] get(int startIndex, int endIndex) throws Exception {
         reset();
-        DataPair[] output = new DataPair[endIndex - startIndex];
+        List<DataPair> outputList = new ArrayList<>();
 
         for (int i = 0; i < startIndex; i++) {
-            reader.readLine();
+            if (reader.readLine() == null) break;
         }
 
         for (int i = startIndex; i < endIndex; i++) {
-            output[i - startIndex] = parser.parse(reader.readLine());
+            String line = reader.readLine();
+            if (line == null) break;
+            outputList.add(parser.parse(line));
         }
 
         reset();
-        return output;
+        return outputList.toArray(new DataPair[0]);
     }
 }
